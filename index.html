@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator - Health Tracker</title>
+    <meta name="description" content="Professional BMI Calculator with history tracking, personalized recommendations, and offline support">
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#3B82F6">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>
+                    <i class="fas fa-heart-pulse"></i>
+                    BMI Calculator
+                </h1>
+                <div class="header-controls">
+                    <button id="accessibilityBtn" class="icon-btn" title="Toggle Large Text">
+                        <i class="fas fa-text-height"></i>
+                    </button>
+                    <button id="themeToggle" class="icon-btn" title="Toggle Dark Mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Calculator -->
+        <main class="main-content">
+            <div class="calculator-card">
+                <div class="card-header">
+                    <h2>Calculate Your BMI</h2>
+                    <p>Enter your details to get your Body Mass Index</p>
+                </div>
+
+                <form id="bmiForm" class="calculator-form">
+                    <!-- Personal Info -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" min="1" max="120" placeholder="25">
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Height Input -->
+                    <div class="form-group">
+                        <label for="height">Height</label>
+                        <div class="input-with-toggle">
+                            <input type="number" id="height" step="0.1" placeholder="170" required>
+                            <div class="unit-toggle">
+                                <button type="button" class="unit-btn active" data-unit="cm">cm</button>
+                                <button type="button" class="unit-btn" data-unit="ft">ft/in</button>
+                            </div>
+                        </div>
+                        <div id="heightFtIn" class="height-ft-in hidden">
+                            <input type="number" id="heightFt" placeholder="5" min="1" max="8">
+                            <span>ft</span>
+                            <input type="number" id="heightIn" placeholder="9" min="0" max="11">
+                            <span>in</span>
+                        </div>
+                    </div>
+
+                    <!-- Weight Input -->
+                    <div class="form-group">
+                        <label for="weight">Weight</label>
+                        <div class="input-with-toggle">
+                            <input type="number" id="weight" step="0.1" placeholder="70" required>
+                            <div class="unit-toggle">
+                                <button type="button" class="unit-btn active" data-unit="kg">kg</button>
+                                <button type="button" class="unit-btn" data-unit="lbs">lbs</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Toggle -->
+                    <div class="form-group">
+                        <div class="toggle-container">
+                            <input type="checkbox" id="realTimeToggle" class="toggle-input">
+                            <label for="realTimeToggle" class="toggle-label">
+                                <span class="toggle-slider"></span>
+                                Real-time calculation
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="button-group">
+                        <button type="submit" id="calculateBtn" class="btn btn-primary">
+                            <i class="fas fa-calculator"></i>
+                            Calculate BMI
+                        </button>
+                        <button type="button" id="resetBtn" class="btn btn-secondary">
+                            <i class="fas fa-refresh"></i>
+                            Reset
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Results -->
+                <div id="results" class="results hidden">
+                    <div class="result-header">
+                        <h3>Your BMI Result</h3>
+                        <button id="shareBtn" class="share-btn">
+                            <i class="fas fa-share"></i>
+                            Share
+                        </button>
+                    </div>
+                    
+                    <div class="bmi-display">
+                        <div class="bmi-value">
+                            <span id="bmiNumber">0</span>
+                            <small>BMI</small>
+                        </div>
+                        <div class="bmi-category">
+                            <span id="bmiCategory">Normal</span>
+                            <div id="bmiIndicator" class="bmi-indicator"></div>
+                        </div>
+                    </div>
+
+                    <div class="bmi-range">
+                        <p><strong>Healthy BMI range:</strong> 18.5 - 24.9</p>
+                    </div>
+
+                    <div id="recommendations" class="recommendations">
+                        <h4><i class="fas fa-lightbulb"></i> Personalized Recommendations</h4>
+                        <div id="recommendationText"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div class="history-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-history"></i> BMI History</h3>
+                    <button id="clearHistoryBtn" class="btn btn-danger">
+                        <i class="fas fa-trash"></i>
+                        Clear History
+                    </button>
+                </div>
+
+                <div class="history-tabs">
+                    <button class="tab-btn active" data-tab="table">
+                        <i class="fas fa-table"></i>
+                        Table
+                    </button>
+                    <button class="tab-btn" data-tab="chart">
+                        <i class="fas fa-chart-line"></i>
+                        Chart
+                    </button>
+                </div>
+
+                <div id="historyTable" class="history-content active">
+                    <div class="table-container">
+                        <table id="bmiHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>BMI</th>
+                                    <th>Category</th>
+                                    <th>Weight</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="historyChart" class="history-content">
+                    <canvas id="bmiChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </main>
+
+        <!-- Share Modal -->
+        <div id="shareModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Share Your BMI Result</h3>
+                    <button id="closeModal" class="close-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="share-options">
+                    <button class="share-option" data-platform="whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                        WhatsApp
+                    </button>
+                    <button class="share-option" data-platform="twitter">
+                        <i class="fab fa-twitter"></i>
+                        Twitter
+                    </button>
+                    <button class="share-option" data-platform="email">
+                        <i class="fas fa-envelope"></i>
+                        Email
+                    </button>
+                    <button class="share-option" id="copyLinkBtn">
+                        <i class="fas fa-link"></i>
+                        Copy Link
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="loading hidden">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
